@@ -1,8 +1,4 @@
 /// Application-level errors.
-///
-/// The data layer turns technical exceptions (e.g. `DioException`,
-/// `FormatException`) into one of these, so the UI only has to show
-/// [message] and never deals with HTTP or parsing details.
 sealed class Failure implements Exception {
   const Failure();
 
@@ -29,7 +25,8 @@ final class ServerFailure extends Failure {
   final int? statusCode;
 
   @override
-  String get message => "We couldn't load the recipes. Please try again later.";
+  String get message =>
+      "The server couldn't complete the request. Please try again later.";
 }
 
 final class ParsingFailure extends Failure {
@@ -39,6 +36,18 @@ final class ParsingFailure extends Failure {
 
   @override
   String get message => 'We received unexpected data. Please try again later.';
+}
+
+/// The generated meal plan could not be used.
+final class InvalidMealPlanFailure extends Failure {
+  const InvalidMealPlanFailure([this.details]);
+
+  /// Developer-facing reason, useful in logs and tests. Never shown in the UI.
+  final String? details;
+
+  @override
+  String get message =>
+      "We couldn't create a valid meal plan. Please try again.";
 }
 
 /// Reading or writing local storage (e.g. favorites) failed.
