@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meal_planner/core/theme.dart';
 import 'package:meal_planner/features/favorites/favorites_screen.dart';
+import 'package:meal_planner/features/meal_plan/meal_plan_screen.dart';
 import 'package:meal_planner/features/recipe_details/recipe_details_screen.dart';
 import 'package:meal_planner/shared/recipes/domain/recipe.dart';
 import 'package:meal_planner/shared/recipes/providers/recipes_provider.dart';
@@ -352,11 +353,12 @@ class _BottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (Icons.wb_sunny_outlined, 'Today'),
-      (Icons.restaurant_menu, 'Meal Plan'),
-      (Icons.shopping_basket_outlined, 'Grocery List'),
-      (Icons.chat_bubble_outline, 'Chat'),
+    // Only "Meal Plan" leads to a screen so far; the others stay inert.
+    final items = <(IconData, String, Widget Function()?)>[
+      (Icons.wb_sunny_outlined, 'Today', null),
+      (Icons.restaurant_menu, 'Meal Plan', () => const MealPlanScreen()),
+      (Icons.shopping_basket_outlined, 'Grocery List', null),
+      (Icons.chat_bubble_outline, 'Chat', null),
     ];
 
     return Container(
@@ -376,13 +378,21 @@ class _BottomNavigation extends StatelessWidget {
         children: items
             .map(
               (item) => Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(item.$1, size: 21),
-                    const SizedBox(height: 5),
-                    Text(item.$2, style: AppColors.footerTextStyle),
-                  ],
+                child: InkWell(
+                  onTap: item.$3 == null
+                      ? null
+                      : () => Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute(builder: (_) => item.$3!())),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(item.$1, size: 21),
+                      const SizedBox(height: 5),
+                      Text(item.$2, style: AppColors.footerTextStyle),
+                    ],
+                  ),
                 ),
               ),
             )
